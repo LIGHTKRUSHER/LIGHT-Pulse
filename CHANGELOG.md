@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1 - 2026-12-28
+
+- Fixed WebUI header and status pill overlapping the status bar by loading AxManager insets.css/colors.css, applying safe-area padding with a 32px top fallback, and making the sticky header extend behind the status bar.
+- Added a splash loading overlay that appears while the first status read runs and fades out automatically, with a 2.5s fallback timeout.
+- Improved bottom navigation and sheet spacing for gesture navigation safe areas.
+
 ## v1.1.0 - 2026-12-28
 
 - Added Auto Profile per-App: applies Gaming automatically when a watched app opens and restores the previous profile (none or Daily) when leaving; check interval adjustable with a slider (4-30s).

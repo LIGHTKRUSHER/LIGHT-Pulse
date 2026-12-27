@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#08060f">
 <title>LIGHT Pulse</title>
+<link rel="stylesheet" href="/internal/insets.css">
+<link rel="stylesheet" href="/internal/colors.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -55,6 +57,13 @@
 </svg>
 
 <div id="busyBar" class="busy-bar" aria-hidden="true"></div>
+
+<div id="app-loader" role="status" aria-live="polite">
+  <span class="loader-logo"><svg class="ic"><use href="#i-pulse"></use></svg></span>
+  <div class="loader-title">LIGHT <span>PULSE</span></div>
+  <span class="loader-ring" aria-hidden="true"></span>
+  <p class="loader-text" data-i18n="loaderText">Connecting to AxManager...</p>
+</div>
 
 <div id="app">
   <header class="topbar">

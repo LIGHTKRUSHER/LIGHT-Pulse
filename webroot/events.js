@@ -493,7 +493,20 @@
         A.renderLists();
       }
     });
-    A.refreshLive();
+    var loader = $('#app-loader');
+    function hideLoader() {
+      if (!loader || loader.classList.contains('hide')) return;
+      loader.classList.add('hide');
+      setTimeout(function () { loader.style.display = 'none'; }, 420);
+    }
+    var loaderFallback = setTimeout(hideLoader, 2500);
+    A.refreshLive().then(function () {
+      clearTimeout(loaderFallback);
+      hideLoader();
+    }, function () {
+      clearTimeout(loaderFallback);
+      hideLoader();
+    });
     A.refreshHistory();
     A.refreshLatency();
     A.refreshInfoLog();

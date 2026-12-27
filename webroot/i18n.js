@@ -2,6 +2,7 @@
 window.LP_I18N = {
   en: {
     tagline: 'Hybrid Gaming & Daily',
+    loaderText: 'Connecting to AxManager...',
     temp: 'Battery temp', level: 'Battery level', ram: 'Free RAM', active: 'Active profile',
     gaming: 'Gaming',
     gamingDesc: 'Snappy animations, DND, fixed performance mode, per-game preset, low-latency Wi-Fi and root kernel tuning.',
@@ -105,6 +106,7 @@ window.LP_I18N = {
   },
   id: {
     tagline: 'Hybrid Gaming & Harian',
+    loaderText: 'Menghubungkan ke AxManager...',
     temp: 'Suhu baterai', level: 'Level baterai', ram: 'RAM bebas', active: 'Profil aktif',
     gaming: 'Gaming',
     gamingDesc: 'Animasi cepat, DND, fixed performance mode, preset per-game, Wi-Fi low-latency, dan tuning kernel (khusus root).',

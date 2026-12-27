@@ -15,8 +15,9 @@
   --amber: #fbbf24;
   --red: #fb7185;
   --radius: 20px;
-  --nav-h: 66px;
-  --safe-b: env(safe-area-inset-bottom, 0px);
+  --nav-h: 62px;
+  --safe-t: max(32px, var(--safe-area-inset-top, env(safe-area-inset-top, 32px)));
+  --safe-b: max(20px, var(--window-inset-bottom, env(safe-area-inset-bottom, 20px)));
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -46,9 +47,36 @@ body {
 }
 .hidden { display: none !important; }
 
+/* Splash loader (hides after first status read, fallback 2.5s) */
+#app-loader {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background:
+    radial-gradient(760px 420px at 80% 0%, rgba(168, 85, 247, 0.24), transparent 62%),
+    radial-gradient(620px 420px at 10% 100%, rgba(16, 230, 160, 0.12), transparent 60%),
+    #07050e;
+  transition: opacity .35s ease;
+}
+#app-loader.hide { opacity: 0; pointer-events: none; }
+.loader-logo {
+  width: 62px; height: 62px; border-radius: 20px; display: grid; place-items: center;
+  color: #fff; background: linear-gradient(140deg, #7c3aed, #22d3ee 58%, #10e6a0);
+  box-shadow: 0 14px 36px rgba(124, 58, 237, 0.45);
+}
+.loader-logo .ic { width: 30px; height: 30px; stroke-width: 2.2; }
+.loader-title { font-size: 18px; font-weight: 850; letter-spacing: 0.12em; }
+.loader-title span { color: var(--green); }
+.loader-ring {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 3px solid rgba(168, 120, 255, 0.2); border-top-color: var(--green);
+  animation: lpSpin .8s linear infinite;
+}
+@keyframes lpSpin { to { transform: rotate(360deg); } }
+.loader-text { margin: 0; font-size: 12px; color: var(--muted); text-align: center; padding: 0 24px; }
+
 /* Busy bar */
 .busy-bar {
-  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80;
+  position: fixed; top: var(--safe-t); left: 0; right: 0; height: 3px; z-index: 80;
   background: linear-gradient(90deg, transparent, var(--violet), var(--green), var(--cyan), transparent);
   background-size: 220% 100%;
   opacity: 0; transition: opacity .2s;
@@ -61,8 +89,9 @@ body {
 /* Top bar */
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 16px 2px 12px; position: sticky; top: 0; z-index: 20;
-  background: linear-gradient(180deg, rgba(8, 5, 16, 0.96) 55%, rgba(8, 5, 16, 0));
+  margin: 0 -14px; padding: calc(10px + var(--safe-t)) 16px 12px;
+  position: sticky; top: 0; z-index: 20;
+  background: linear-gradient(180deg, rgba(8, 5, 16, 0.97) 62%, rgba(8, 5, 16, 0));
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
 .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
@@ -462,7 +491,7 @@ body {
 /* App picker + game editor overlays */
 .overlay-card {
   position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 70;
-  width: min(520px, calc(100vw - 24px)); max-height: 80vh; overflow: auto;
+  width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 28px); overflow: auto;
   padding: 15px; border-radius: 22px; border: 1px solid var(--border-2);
   background: linear-gradient(180deg, #1b1236 0%, #0c081a 100%);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62);

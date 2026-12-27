@@ -18,7 +18,7 @@ Hybrid Root and Non-Root AxManager plugin that pairs a Gaming profile with a Dai
 - **Hybrid engine:** detects root at runtime, runs kernel tweaks only as root, and reports skipped items honestly in shell mode.
 - **Rollback journal and safety net:** every changed setting, property write, and meta action is recorded before it changes. Restore Defaults undoes everything; uninstall restores automatically and stops the daemon.
 - **Preset Export/Import:** export settings, Game Library presets, Auto Profile list, and Freezer list as JSON, copy or download it, and import a backup JSON file. Import validates every value.
-- **WebUI and extras:** dark neon purple/emerald interface with real vector SVG icons (no emoji), English and Indonesian localization, live monitoring every 5 seconds, boot re-apply service, Action button support, and a home-screen shortcut button when the AxManager bridge provides the API.
+- **WebUI and extras:** dark neon purple/emerald interface with safe-area padding so the header never touches the status bar, splash loading screen, real vector SVG icons (no emoji), English and Indonesian localization, live monitoring every 5 seconds, boot re-apply service, Action button support, and a home-screen shortcut button when the AxManager bridge provides the API.
 
 ## Supported Devices
 
