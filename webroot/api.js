@@ -83,18 +83,31 @@
     });
   }
 
+  function resolveModDir() {
+    if (modDir) return modDir;
+    try {
+      if (window.ksu && typeof window.ksu.moduleInfo === 'function') {
+        var raw = window.ksu.moduleInfo();
+        var info = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw;
+        var v = info && (info.moduleDir || info.module_dir || info.dir || info.path);
+        if (v && typeof v === 'object') v = v.path || v.absolutePath || v.file || v.value || '';
+        if (Array.isArray(v)) v = v[0] || '';
+        v = String(v || '').trim();
+        if (v) {
+          if (v.charAt(0) !== '/') v = '/' + v;
+          v = v.replace(/\/+$/, '');
+          if (/^\/[A-Za-z0-9._\/-]+$/.test(v)) modDir = v;
+        }
+      }
+    } catch (e) { modDir = ''; }
+    return modDir;
+  }
+
   function run(cmd) {
     if (!bridge) {
       return Promise.resolve({ errno: 127, stdout: '', stderr: t('noBridge') });
     }
-    if (!modDir) {
-      try {
-        if (window.ksu && typeof window.ksu.moduleInfo === 'function') {
-          var info = JSON.parse(window.ksu.moduleInfo() || '{}');
-          if (info && info.moduleDir) modDir = info.moduleDir;
-        }
-      } catch (e) { modDir = ''; }
-    }
+    resolveModDir();
     return probeAsync().then(function (isAsync) {
       if (!isAsync) return syncExec(cmd);
       return new Promise(function (resolve) {

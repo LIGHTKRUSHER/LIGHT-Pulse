@@ -1,7 +1,7 @@
 id=light_pulse
 name=LIGHT Pulse
-version=v1.1.1
-versionCode=11100
+version=v1.1.2
+versionCode=11200
 author=LIGHT Krusher
 description=Hybrid Root/Non-Root AxManager plugin: Gaming and Daily profiles, Auto Profile per-App, Game Library presets, Background Freezer, Latency Lab, Thermal/Charging Guard, Smart DNS, history charts and preset export/import.
 axeronPlugin=30000

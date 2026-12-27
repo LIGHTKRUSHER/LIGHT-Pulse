@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.2 - 2026-12-28
+
+- Fixed engine command failures on AxManager: `ksu.moduleInfo()` returns `moduleDir` as an object (`{path:...}`) on AxManager, which broke the working directory and caused `can't cd to {path:...}` / `can't open 'scripts/engine.sh'`. The bridge now extracts and normalizes the path string before passing it as `cwd`.
+
 ## v1.1.1 - 2026-12-28
 
 - Fixed WebUI header and status pill overlapping the status bar by loading AxManager insets.css/colors.css, applying safe-area padding with a 32px top fallback, and making the sticky header extend behind the status bar.
