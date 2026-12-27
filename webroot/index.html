@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b12">
+<title>LIGHT Pulse</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Real vector icons (no emoji anywhere in this UI) -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-pulse" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="10" x2="10" y2="14"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+</svg>
+
+<div id="busyBar" class="busy-bar" aria-hidden="true"></div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><svg class="ic"><use href="#i-pulse"></use></svg></span>
+      <div class="brand-text">
+        <h1>LIGHT <span>PULSE</span></h1>
+        <p data-i18n="tagline">Hybrid Gaming &amp; Daily</p>
+      </div>
+    </div>
+    <span id="modePill" class="pill" title="">
+      <svg class="ic"><use href="#i-shield"></use></svg>
+      <span id="modeText">...</span>
+    </span>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="tab-home" class="tab active">
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-icon cyan"><svg class="ic"><use href="#i-thermo"></use></svg></span>
+          <div class="metric-body">
+            <span class="metric-label" data-i18n="temp">Battery temp</span>
+            <strong id="mTemp">--</strong>
+          </div>
+        </div>
+        <div class="metric">
+          <span class="metric-icon green"><svg class="ic"><use href="#i-battery"></use></svg></span>
+          <div class="metric-body">
+            <span class="metric-label" data-i18n="level">Battery level</span>
+            <strong id="mLevel">--</strong>
+          </div>
+        </div>
+        <div class="metric">
+          <span class="metric-icon violet"><svg class="ic"><use href="#i-cpu"></use></svg></span>
+          <div class="metric-body">
+            <span class="metric-label" data-i18n="ram">Free RAM</span>
+            <strong id="mRam">--</strong>
+          </div>
+        </div>
+        <div class="metric">
+          <span class="metric-icon amber"><svg class="ic"><use href="#i-zap"></use></svg></span>
+          <div class="metric-body">
+            <span class="metric-label" data-i18n="active">Active profile</span>
+            <strong id="mActive">--</strong>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title" data-i18n="profiles">Profiles</h2>
+
+      <article id="cardGaming" class="card profile gaming">
+        <div class="card-head">
+          <span class="icon-wrap cyan"><svg class="ic"><use href="#i-game"></use></svg></span>
+          <div class="card-head-text">
+            <h3><span data-i18n="gaming">Gaming</span><span class="active-badge" data-i18n="activeBadge">ACTIVE</span></h3>
+            <p data-i18n="gamingDesc">Snappy animations, DND, performance mode, game downscale and kernel tuning (root bonus).</p>
+          </div>
+        </div>
+        <div class="game-pick">
+          <label for="gameSelect"><svg class="ic"><use href="#i-target"></use></svg><span data-i18n="targetGame">Target game (optional)</span></label>
+          <div class="select-wrap">
+            <select id="gameSelect">
+              <option value="none" data-i18n="noGame">None selected</option>
+            </select>
+            <svg class="ic select-chevron"><use href="#i-chevron"></use></svg>
+          </div>
+        </div>
+        <button class="btn primary cyan" id="btnGaming">
+          <svg class="ic"><use href="#i-zap"></use></svg><span data-i18n="applyGaming">Apply Gaming</span>
+        </button>
+      </article>
+
+      <article id="cardDaily" class="card profile daily">
+        <div class="card-head">
+          <span class="icon-wrap violet"><svg class="ic"><use href="#i-sun"></use></svg></span>
+          <div class="card-head-text">
+            <h3><span data-i18n="daily">Daily</span><span class="active-badge" data-i18n="activeBadge">ACTIVE</span></h3>
+            <p data-i18n="dailyDesc">Battery saver, calm notifications, snappy UI and cache cleanup for everyday use.</p>
+          </div>
+        </div>
+        <button class="btn primary violet" id="btnDaily">
+          <svg class="ic"><use href="#i-sun"></use></svg><span data-i18n="applyDaily">Apply Daily</span>
+        </button>
+      </article>
+
+      <article class="card row-card">
+        <div class="card-head">
+          <span class="icon-wrap amber"><svg class="ic"><use href="#i-thermo"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="thermalGuard">Thermal Guard</h3>
+            <p data-i18n="thermalDesc">Warns at 42°C and auto-restores every tweak when the battery reaches 44°C.</p>
+          </div>
+        </div>
+        <button class="switch" id="swGuard" role="switch" aria-checked="false" aria-label="Thermal Guard">
+          <span class="knob"></span>
+        </button>
+      </article>
+
+      <button class="btn ghost danger" id="btnRestore">
+        <svg class="ic"><use href="#i-restore"></use></svg><span data-i18n="restore">Restore Defaults</span>
+      </button>
+    </section>
+
+    <!-- TWEAKS -->
+    <section id="tab-tweaks" class="tab">
+      <div class="tab-head">
+        <h2 class="section-title" data-i18n="quickTweaks">Quick Tweaks</h2>
+        <p class="section-sub" data-i18n="quickDesc">Independent switches. Every change is recorded so Restore Defaults can undo it.</p>
+      </div>
+      <div id="toggleList" class="toggle-list"></div>
+    </section>
+
+    <!-- NETWORK -->
+    <section id="tab-network" class="tab">
+      <div class="tab-head">
+        <h2 class="section-title" data-i18n="smartDns">Smart DNS</h2>
+        <p class="section-sub" data-i18n="dnsDesc">Private DNS over TLS. Works without root through Android global settings.</p>
+      </div>
+      <div class="card">
+        <div id="dnsGrid" class="dns-grid"></div>
+        <div id="customDnsWrap" class="custom-dns hidden">
+          <label for="dnsHost" data-i18n="customHost">Custom DNS hostname</label>
+          <div class="input-row">
+            <input id="dnsHost" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dns.example.com">
+            <button id="btnDnsSave" class="btn primary cyan btn-small"><span data-i18n="save">Save</span></button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="dns-test-row">
+          <button id="btnPing" class="btn ghost btn-small">
+            <svg class="ic"><use href="#i-wifi"></use></svg><span data-i18n="testConn">Test connection</span>
+          </button>
+          <span id="dnsCurrent" class="dns-current">--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO -->
+    <section id="tab-info" class="tab">
+      <div class="tab-head">
+        <h2 class="section-title" data-i18n="info">Info</h2>
+      </div>
+      <div class="card info-card">
+        <div class="info-row"><span data-i18n="version">Version</span><strong>v1.0.0</strong></div>
+        <div class="info-row"><span data-i18n="author">Author</span><strong>LIGHT Krusher</strong></div>
+        <div class="info-row"><span data-i18n="mode">Privilege mode</span><strong id="infoMode">--</strong></div>
+        <div class="info-row"><span data-i18n="androidApi">Android API</span><strong id="infoApi">--</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="icon-wrap cyan"><svg class="ic"><use href="#i-alert"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="limitations">Limitations</h3>
+          </div>
+        </div>
+        <ul class="limits">
+          <li data-i18n="lim1">Non-root mode (AxManager shell / Shizuku) cannot write kernel parameters such as TCP BBR, swappiness or vfs_cache_pressure. Those run only in root mode.</li>
+          <li data-i18n="lim2">Some OEM ROMs ignore or block specific settings, DND, fixed performance mode or cmd game commands. Skipped lines are reported honestly.</li>
+          <li data-i18n="lim3">AxManager service must be running for WebUI actions, boot scripts and Thermal Guard notifications. Battery optimisation may delay background checks.</li>
+          <li data-i18n="lim4">This plugin tunes system settings only. It cannot raise FPS above what the game and GPU allow, and it does not modify game files.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="icon-wrap violet"><svg class="ic"><use href="#i-terminal"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="activityLog">Activity log</h3>
+          </div>
+          <button id="btnLogRefresh" class="icon-btn" aria-label="Refresh log">
+            <svg class="ic"><use href="#i-refresh"></use></svg>
+          </button>
+        </div>
+        <pre id="logBox" class="log-box">--</pre>
+        <h4 class="sub-head" data-i18n="events">Thermal Guard events</h4>
+        <pre id="eventsBox" class="log-box small">--</pre>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" role="tablist">
+    <button class="nav-btn active" data-tab="home" role="tab">
+      <svg class="ic"><use href="#i-home"></use></svg><span data-i18n="navHome">Home</span>
+    </button>
+    <button class="nav-btn" data-tab="tweaks" role="tab">
+      <svg class="ic"><use href="#i-sliders"></use></svg><span data-i18n="navTweaks">Tweaks</span>
+    </button>
+    <button class="nav-btn" data-tab="network" role="tab">
+      <svg class="ic"><use href="#i-globe"></use></svg><span data-i18n="navNetwork">Network</span>
+    </button>
+    <button class="nav-btn" data-tab="info" role="tab">
+      <svg class="ic"><use href="#i-info"></use></svg><span data-i18n="navInfo">Info</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="sheetBackdrop" class="sheet-backdrop hidden"></div>
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-title-wrap">
+      <span id="sheetBadge" class="sheet-badge"></span>
+      <h3 id="sheetTitle">Output</h3>
+    </div>
+    <button id="sheetClose" class="icon-btn" aria-label="Close">
+      <svg class="ic"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+  <pre id="sheetOut" class="sheet-out"></pre>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

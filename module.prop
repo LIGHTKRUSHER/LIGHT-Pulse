@@ -1,0 +1,8 @@
+id=light_pulse
+name=LIGHT Pulse
+version=v1.0.0
+versionCode=10000
+author=LIGHT Krusher
+description=Hybrid Root/Non-Root AxManager plugin: Gaming and Daily profiles, quick toggles, Smart DNS, live monitor, Thermal Guard and one-tap restore.
+axeronPlugin=30000
+updateJson=https://raw.githubusercontent.com/LIGHTKRUSHER/LIGHT-Pulse/main/update.json
