@@ -1,8 +1,8 @@
 #!/system/bin/sh
 # =============================================================================
 # LIGHT Pulse - shared core library (POSIX sh / BusyBox ash)
-# Handles state paths, logging, settings/proc writes with a rollback journal,
-# and safe restore in both root and non-root (shell) modes.
+# State paths, logging, config store, settings/proc writes with rollback
+# journal, ping/foreground/history helpers and safe restore.
 # =============================================================================
 
 LP_OK=0
@@ -10,6 +10,7 @@ LP_ERR=0
 LP_SKIP=0
 LP_ACTION_TAG="general"
 LP_ALLOW_EMPTY=0
+LP_TAB=$(printf '\t')
 
 lp_boot() {
     LP_MODDIR="${LP_MODDIR:-${MODDIR:-}}"
@@ -26,9 +27,15 @@ lp_boot() {
     LP_CONFIG="$LP_STATE/config"
     LP_ACTIVITY="$LP_STATE/activity.log"
     LP_EVENTS="$LP_STATE/events.log"
-    LP_GUARD_PID="$LP_STATE/guard.pid"
-    LP_TAB=$(printf '\t')
-    touch "$LP_JOURNAL" "$LP_CONFIG" "$LP_ACTIVITY" "$LP_EVENTS" 2>/dev/null
+    LP_HISTORY="$LP_STATE/history.log"
+    LP_LATENCY="$LP_STATE/latency.log"
+    LP_GAMES="$LP_STATE/games.tsv"
+    LP_FREEZE="$LP_STATE/freeze.list"
+    LP_AUTO="$LP_STATE/auto.list"
+    LP_DAEMON_PID="$LP_STATE/daemon.pid"
+    LP_GUARD_PID="$LP_DAEMON_PID"
+    touch "$LP_JOURNAL" "$LP_CONFIG" "$LP_ACTIVITY" "$LP_EVENTS" "$LP_HISTORY" \
+        "$LP_LATENCY" "$LP_GAMES" "$LP_FREEZE" "$LP_AUTO" 2>/dev/null
 }
 
 # ---------------------------------------------------------------------------
@@ -42,16 +49,16 @@ lp_info() { printf '[INFO] %s\n' "$*"; }
 lp_log() {
     printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)" "$*" >> "$LP_ACTIVITY" 2>/dev/null
     _n=$(wc -l < "$LP_ACTIVITY" 2>/dev/null | tr -d ' ')
-    if [ "${_n:-0}" -gt 200 ]; then
-        tail -n 200 "$LP_ACTIVITY" > "$LP_ACTIVITY.tmp" 2>/dev/null && mv "$LP_ACTIVITY.tmp" "$LP_ACTIVITY" 2>/dev/null
+    if [ "${_n:-0}" -gt 240 ]; then
+        tail -n 240 "$LP_ACTIVITY" > "$LP_ACTIVITY.tmp" 2>/dev/null && mv "$LP_ACTIVITY.tmp" "$LP_ACTIVITY" 2>/dev/null
     fi
 }
 
 lp_event() {
     printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)" "$*" >> "$LP_EVENTS" 2>/dev/null
     _n=$(wc -l < "$LP_EVENTS" 2>/dev/null | tr -d ' ')
-    if [ "${_n:-0}" -gt 60 ]; then
-        tail -n 60 "$LP_EVENTS" > "$LP_EVENTS.tmp" 2>/dev/null && mv "$LP_EVENTS.tmp" "$LP_EVENTS" 2>/dev/null
+    if [ "${_n:-0}" -gt 80 ]; then
+        tail -n 80 "$LP_EVENTS" > "$LP_EVENTS.tmp" 2>/dev/null && mv "$LP_EVENTS.tmp" "$LP_EVENTS" 2>/dev/null
     fi
 }
 
@@ -69,18 +76,36 @@ lp_finish() {
     lp_log "$LP_ACTION_TAG result=$_r ok=$LP_OK err=$LP_ERR skip=$LP_SKIP"
 }
 
+lp_notify() {
+    cmd notification post -S bigtext -t "${2:-LIGHT Pulse}" light_pulse "$1" >/dev/null 2>&1
+}
+
 # ---------------------------------------------------------------------------
 # Config key=value store
 # ---------------------------------------------------------------------------
 lp_cfg_get() {
-    grep -m1 "^$1=" "$LP_CONFIG" 2>/dev/null | cut -d= -f2-
+    awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "$LP_CONFIG" 2>/dev/null
 }
 
 lp_cfg_set() {
-    _tmp="$LP_CONFIG.tmp"
-    grep -v "^$1=" "$LP_CONFIG" > "$_tmp" 2>/dev/null || : > "$_tmp"
+    _tmp="$LP_CONFIG.tmp.$$"
+    awk -v k="$1" 'index($0, k "=") != 1 { print }' "$LP_CONFIG" > "$_tmp" 2>/dev/null || : > "$_tmp"
     printf '%s=%s\n' "$1" "$2" >> "$_tmp"
     mv "$_tmp" "$LP_CONFIG" 2>/dev/null
+}
+
+lp_cfg_del() {
+    _tmp="$LP_CONFIG.tmp.$$"
+    awk -v k="$1" 'index($0, k "=") != 1 { print }' "$LP_CONFIG" > "$_tmp" 2>/dev/null || : > "$_tmp"
+    mv "$_tmp" "$LP_CONFIG" 2>/dev/null
+}
+
+lp_cfg_int() { # key default min max
+    _v=$(lp_cfg_get "$1")
+    case "$_v" in ''|*[!0-9]*) _v="$2" ;; esac
+    [ "$_v" -lt "$3" ] 2>/dev/null && _v="$3"
+    [ "$_v" -gt "$4" ] 2>/dev/null && _v="$4"
+    printf '%s' "$_v"
 }
 
 # ---------------------------------------------------------------------------
@@ -98,6 +123,14 @@ lp_level() {
     dumpsys battery 2>/dev/null | awk -F': ' '/ level:/{gsub(/ /, "", $2); print int($2); exit}'
 }
 
+lp_charging() {
+    if dumpsys battery 2>/dev/null | grep -qE 'AC powered: true|USB powered: true|Wireless powered: true|Dock powered: true|status: 2'; then
+        echo 1
+    else
+        echo 0
+    fi
+}
+
 lp_ram_free() {
     awk '/MemAvailable:/{printf "%d", $2 / 1024; exit}' /proc/meminfo 2>/dev/null
 }
@@ -106,11 +139,97 @@ lp_ram_total() {
     awk '/MemTotal:/{printf "%d", $2 / 1024; exit}' /proc/meminfo 2>/dev/null
 }
 
+# Foreground package of the top activity (best effort across ROMs)
+lp_foreground_pkg() {
+    _p=$(dumpsys activity activities 2>/dev/null | awk '/mResumedActivity|topResumedActivity|ResumedActivity:/{ print; exit }' \
+        | sed -n 's/.* \([A-Za-z0-9._]*\)\/[^ ]*.*/\1/p')
+    if [ -z "$_p" ]; then
+        _p=$(dumpsys window 2>/dev/null | awk '/mCurrentFocus|mFocusedApp/{ print; exit }' \
+            | sed -n 's/.* \([A-Za-z0-9._]*\)\/[^ ]*.*/\1/p')
+    fi
+    printf '%s' "$_p"
+}
+
+# Average ping in ms (empty when unreachable)
+lp_ping_avg() {
+    ping -c 2 -W 2 "$1" 2>/dev/null | awk '
+        /min\/avg\/max/ {
+            for (i = 1; i <= NF; i++) {
+                if ($i ~ /^[0-9.]+\/[0-9.]+\/[0-9.]+/) {
+                    split($i, a, "/"); printf "%.1f", a[2]; found = 1; exit
+                }
+            }
+        }
+        /time=/ && !found { sub(/^.*time=/, ""); sub(/ .*$/, ""); printf "%.1f", $0; exit }
+    '
+}
+
+lp_history_sample() {
+    _now=$(date +%s 2>/dev/null)
+    _last=$(cat "$LP_STATE/.hist_last" 2>/dev/null | tr -d '\r\n')
+    [ -n "$_now" ] || return 0
+    if [ -n "$_last" ] && [ $((_now - _last)) -lt 55 ] 2>/dev/null; then
+        return 0
+    fi
+    _t=$(lp_temp)
+    [ -n "$_t" ] || return 0
+    _l=$(lp_level)
+    _c=$(lp_charging)
+    printf '%s|%s|%s|%s\n' "$_now" "$_t" "${_l:-0}" "$_c" >> "$LP_HISTORY" 2>/dev/null
+    printf '%s\n' "$_now" > "$LP_STATE/.hist_last" 2>/dev/null
+    _n=$(wc -l < "$LP_HISTORY" 2>/dev/null | tr -d ' ')
+    if [ "${_n:-0}" -gt 1440 ]; then
+        tail -n 1440 "$LP_HISTORY" > "$LP_HISTORY.tmp" 2>/dev/null && mv "$LP_HISTORY.tmp" "$LP_HISTORY" 2>/dev/null
+    fi
+}
+
+lp_latency_append() { # host ms
+    printf '%s|%s|%s\n' "$(date +%s 2>/dev/null)" "$1" "$2" >> "$LP_LATENCY" 2>/dev/null
+    _n=$(wc -l < "$LP_LATENCY" 2>/dev/null | tr -d ' ')
+    if [ "${_n:-0}" -gt 120 ]; then
+        tail -n 120 "$LP_LATENCY" > "$LP_LATENCY.tmp" 2>/dev/null && mv "$LP_LATENCY.tmp" "$LP_LATENCY" 2>/dev/null
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# Game library presets: pkg <TAB> mode <TAB> downscale <TAB> lock60
+# ---------------------------------------------------------------------------
+lp_game_preset() { # pkg -> sets G_MODE G_SCALE G_LOCK
+    G_MODE=performance
+    G_SCALE=0.8
+    G_LOCK=0
+    _line=$(awk -F'\t' -v p="$1" '$1 == p { print $2 "\t" $3 "\t" $4; exit }' "$LP_GAMES" 2>/dev/null)
+    if [ -n "$_line" ]; then
+        _old_ifs="$IFS"
+        IFS="$LP_TAB"
+        set -- $_line
+        IFS="$_old_ifs"
+        [ -n "$1" ] && G_MODE="$1"
+        [ -n "$2" ] && G_SCALE="$2"
+        [ -n "$3" ] && G_LOCK="$3"
+    fi
+}
+
+lp_game_store() { # pkg mode scale lock
+    _tmp="$LP_GAMES.tmp.$$"
+    awk -F'\t' -v p="$1" '$1 != p { print }' "$LP_GAMES" > "$_tmp" 2>/dev/null || : > "$_tmp"
+    printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" >> "$_tmp"
+    mv "$_tmp" "$LP_GAMES" 2>/dev/null
+}
+
+lp_valid_pkg() {
+    case "$1" in
+        ''|*[!A-Za-z0-9._]*) return 1 ;;
+        .*|*.) return 1 ;;
+    esac
+    return 0
+}
+
 # ---------------------------------------------------------------------------
 # Rollback journal: type <TAB> a <TAB> b <TAB> old
 #   setting <ns> <key> <old|"null">
 #   file    <path> - <old>
-#   meta    <dnd|power-fixed-perf|game-mode> <pkg|-> <old>
+#   meta    <dnd|power-fixed-perf|game-mode|wifi-low-latency> <pkg|-> <old>
 # ---------------------------------------------------------------------------
 lp_journal_has() {
     [ -f "$LP_JOURNAL" ] || return 1
@@ -246,6 +365,16 @@ lp_game_apply() { # pkg mode scale
     fi
 }
 
+lp_lock60_apply() {
+    lp_set system peak_refresh_rate 60.0
+    lp_set system min_refresh_rate 60.0
+}
+
+lp_lock60_clear() {
+    lp_del system peak_refresh_rate
+    lp_del system min_refresh_rate
+}
+
 # ---------------------------------------------------------------------------
 # Restore everything recorded in the journal (reverse order)
 # ---------------------------------------------------------------------------
@@ -254,7 +383,7 @@ lp_restore_all() {
         lp_info "no saved changes to restore"
         return 0
     fi
-    _rev="$LP_STATE/journal.rev"
+    _rev="$LP_STATE/journal.rev.$$"
     awk '{ l[NR] = $0 } END { for (i = NR; i >= 1; i--) print l[i] }' "$LP_JOURNAL" > "$_rev"
     while IFS="$LP_TAB" read -r _t _a _b _o; do
         [ -n "$_t" ] || continue
@@ -309,6 +438,11 @@ lp_restore_all() {
                             cmd game mode standard "$_b" >/dev/null 2>&1
                             cmd game downscale disable "$_b" >/dev/null 2>&1
                             lp_ok "restored game mode for $_b"
+                        fi
+                        ;;
+                    wifi-low-latency)
+                        if cmd wifi force-low-latency-mode disabled >/dev/null 2>&1; then
+                            lp_ok "restored Wi-Fi low-latency mode -> disabled"
                         fi
                         ;;
                 esac

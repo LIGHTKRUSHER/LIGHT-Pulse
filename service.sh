@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Boot service: re-apply the active profile and restart Thermal Guard if enabled.
+# Boot service: start the background daemon, re-apply the active profile.
 MODDIR=${0%/*}
 [ -f "$MODDIR/disable" ] && exit 0
 
@@ -10,8 +10,8 @@ MODDIR=${0%/*}
         sleep 1
         i=$((i + 1))
     done
+    sh "$MODDIR/scripts/engine.sh" daemon-boot >/dev/null 2>&1
     sh "$MODDIR/scripts/engine.sh" reapply >/dev/null 2>&1
-    sh "$MODDIR/scripts/engine.sh" guard-boot >/dev/null 2>&1
 ) &
 
 exit 0

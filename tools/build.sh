@@ -13,7 +13,7 @@ python3 - "$ROOT" "$OUT" <<'PY'
 import os, sys, zipfile
 
 root, out = sys.argv[1], sys.argv[2]
-skip_top = {"dist", ".git", "tools", ".github"}
+skip_top = {"dist", ".git", "tools", ".github", ".state"}
 files = []
 for base, dirs, names in os.walk(root):
     rel_base = os.path.relpath(base, root)

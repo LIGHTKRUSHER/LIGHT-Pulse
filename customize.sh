@@ -94,5 +94,15 @@ set_perm_recursive "$MODPATH/scripts" 0 0 0755 0755
 [ -f "$MODPATH/service.sh" ] && set_perm "$MODPATH/service.sh" 0 0 0755
 [ -f "$MODPATH/uninstall.sh" ] && set_perm "$MODPATH/uninstall.sh" 0 0 0755
 
-ui_print "  LIGHT Pulse installed. Open its WebUI to choose Gaming or Daily."
+# Stop any daemon left over from a previous version before replacing scripts
+if [ -n "$AXERONDIR" ] && [ -f "$AXERONDIR/light_pulse_state/daemon.pid" ]; then
+    _old_pid=$(cat "$AXERONDIR/light_pulse_state/daemon.pid" 2>/dev/null | tr -d '\r\n')
+    [ -n "$_old_pid" ] && kill "$_old_pid" 2>/dev/null
+    rm -f "$AXERONDIR/light_pulse_state/daemon.pid" 2>/dev/null
+fi
+
+ui_print "  LIGHT Pulse v1.1.0 installed. Open its WebUI to choose Gaming or Daily."
+ui_print "  Telegram : https://t.me/lightkrushercommunity"
+ui_print "  Web      : https://www.magiskmodule.com/author/lightkrusher"
+ui_print "  GitHub   : https://github.com/LIGHTKRUSHER"
 ui_print " "

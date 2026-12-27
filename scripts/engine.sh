@@ -1,13 +1,18 @@
 #!/system/bin/sh
 # =============================================================================
 # LIGHT Pulse - engine
-# Verbs: status toggles apply restore toggle set-game dns ping guard guard-loop
-#        guard-boot reapply log events
+# Verbs: status toggles apply restore toggle anim set-game dns ping guard
+#        reapply log events games game-set game-del lists freeze-add freeze-del
+#        auto-add auto-del autocfg netlab latency history history-clear guardcfg
+#        chargecfg export-preset import-preset daemon-boot daemon-loop sample
 # =============================================================================
 
 MODDIR=$(cd "${0%/*}/.." 2>/dev/null && pwd)
 . "$MODDIR/scripts/core.sh"
 lp_boot
+if [ -f "$MODDIR/scripts/features.sh" ]; then
+    . "$MODDIR/scripts/features.sh"
+fi
 
 # ---------------------------------------------------------------------------
 # Profiles
@@ -15,14 +20,27 @@ lp_boot
 apply_gaming() {
     _pkg="${1:-$(lp_cfg_get game_package)}"
     lp_info "Applying Gaming profile"
-    lp_set system window_animation_scale 0.5
-    lp_set system transition_animation_scale 0.5
-    lp_set system animator_duration_scale 0.5
+    _as=$(lp_cfg_get anim_scale)
+    case "$_as" in ''|*[!0-9.]*) _as=0.5 ;; esac
+    lp_set system window_animation_scale "$_as"
+    lp_set system transition_animation_scale "$_as"
+    lp_set system animator_duration_scale "$_as"
     lp_set global heads_up_notifications_enabled 0
     lp_set global low_power 0
     lp_fixed_perf true
     lp_dnd_apply on
-    lp_game_apply "$_pkg" performance 0.8
+    lp_game_preset "$_pkg"
+    lp_game_apply "$_pkg" "$G_MODE" "$G_SCALE"
+    if [ "$G_LOCK" = "1" ]; then
+        lp_lock60_apply
+    fi
+    lp_set global wifi_scan_throttle_enabled 0
+    if cmd wifi force-low-latency-mode enabled >/dev/null 2>&1; then
+        lp_journal_add meta wifi-low-latency "-" "disabled"
+        lp_ok "Wi-Fi low-latency mode -> enabled"
+    else
+        lp_skip "Wi-Fi low-latency command unsupported on this ROM"
+    fi
     if lp_root; then
         if grep -qw bbr /proc/sys/net/ipv4/tcp_available_congestion_control 2>/dev/null; then
             lp_sys_write /proc/sys/net/ipv4/tcp_congestion_control bbr "TCP congestion control"
@@ -34,18 +52,21 @@ apply_gaming() {
     else
         lp_info "root-only kernel tweaks skipped (shell mode)"
     fi
+    freeze_apply "$_pkg"
     if am kill-all >/dev/null 2>&1; then
         lp_info "background processes cleared"
     fi
     lp_cfg_set active_profile gaming
-    lp_log "profile=gaming game=${_pkg:-none}"
+    lp_log "profile=gaming game=${_pkg:-none} mode=$G_MODE scale=$G_SCALE lock60=$G_LOCK"
 }
 
 apply_daily() {
     lp_info "Applying Daily profile"
-    lp_set system window_animation_scale 0.5
-    lp_set system transition_animation_scale 0.5
-    lp_set system animator_duration_scale 0.5
+    _as=$(lp_cfg_get anim_scale)
+    case "$_as" in ''|*[!0-9.]*) _as=0.5 ;; esac
+    lp_set system window_animation_scale "$_as"
+    lp_set system transition_animation_scale "$_as"
+    lp_set system animator_duration_scale "$_as"
     lp_set global heads_up_notifications_enabled 1
     lp_set global low_power 1
     lp_fixed_perf false
@@ -68,6 +89,8 @@ do_apply() {
     esac
     _cur=$(lp_cfg_get active_profile)
     [ -n "$_cur" ] || _cur=none
+    lp_cfg_del auto_active_pkg
+    lp_cfg_set auto_last_fg "$(lp_foreground_pkg)"
     if [ -s "$LP_JOURNAL" ] && [ "$_cur" != "$_target" ]; then
         lp_info "Restoring previous state ($_cur) before switching to $_target"
         lp_restore_all
@@ -77,6 +100,7 @@ do_apply() {
         gaming) apply_gaming "$_pkg" ;;
         daily)  apply_daily ;;
     esac
+    ensure_daemon
     lp_finish
 }
 
@@ -86,6 +110,8 @@ do_restore() {
     lp_restore_all
     lp_cfg_set active_profile none
     lp_cfg_set fixedperf false
+    lp_cfg_del auto_active_pkg
+    lp_cfg_set auto_last_fg "$(lp_foreground_pkg)"
     lp_log "profile=none restored"
     lp_finish
 }
@@ -101,7 +127,7 @@ do_reapply() {
 }
 
 # ---------------------------------------------------------------------------
-# Quick toggles
+# Quick toggles + animation scale slider
 # ---------------------------------------------------------------------------
 do_toggle() {
     _name="$1"
@@ -115,6 +141,7 @@ do_toggle() {
             lp_set system window_animation_scale "$_v"
             lp_set system transition_animation_scale "$_v"
             lp_set system animator_duration_scale "$_v"
+            lp_cfg_set anim_scale "$_v"
             ;;
         headsup)
             _v=1
@@ -136,17 +163,36 @@ do_toggle() {
             ;;
         lock60)
             if [ "$_state" = "on" ]; then
-                lp_set system peak_refresh_rate 60.0
-                lp_set system min_refresh_rate 60.0
+                lp_lock60_apply
             else
-                lp_del system peak_refresh_rate
-                lp_del system min_refresh_rate
+                lp_lock60_clear
             fi
             ;;
         *)
             lp_err "unknown toggle: $_name"
             ;;
     esac
+    lp_finish
+}
+
+do_anim() {
+    _raw="$1"
+    LP_ACTION_TAG="anim:$_raw"
+    case "$_raw" in
+        ''|*[!0-9.]*|*.*.*) lp_err "animation scale must be 0.25-1.0"; lp_finish; exit 1 ;;
+    esac
+    _v=$(awk -v x="$_raw" 'BEGIN { if (x + 0 < 0.25 || x + 0 > 1.0) exit 1; printf "%.2f", x + 0 }') || {
+        lp_err "animation scale must be 0.25-1.0"
+        lp_finish
+        exit 1
+    }
+    _v=$(printf '%s' "$_v" | sed 's/0$//')
+    [ "$_v" = "1." ] && _v="1.0"
+    lp_set system window_animation_scale "$_v"
+    lp_set system transition_animation_scale "$_v"
+    lp_set system animator_duration_scale "$_v"
+    lp_cfg_set anim_scale "$_v"
+    lp_log "anim_scale=$_v"
     lp_finish
 }
 
@@ -164,15 +210,13 @@ do_set_game() {
             exit 0
             ;;
     esac
-    case "$_pkg" in
-        *[!A-Za-z0-9._]*)
-            lp_err "invalid package name"
-            lp_finish
-            exit 1
-            ;;
-    esac
+    if ! lp_valid_pkg "$_pkg"; then
+        lp_err "invalid package name"
+        lp_finish
+        exit 1
+    fi
     lp_cfg_set game_package "$_pkg"
-    lp_ok "target game saved: $_pkg"
+    lp_ok "target game saved: $_pkg (re-apply Gaming to use it)"
     lp_finish
 }
 
@@ -226,8 +270,10 @@ do_ping() {
             exit 1
             ;;
     esac
-    if ping -c 1 -W 3 "$_host" >/dev/null 2>&1; then
-        lp_ok "ping $_host reachable"
+    _ms=$(lp_ping_avg "$_host")
+    if [ -n "$_ms" ]; then
+        lp_ok "ping $_host reachable (${_ms} ms)"
+        lp_latency_append "$_host" "$_ms"
     else
         lp_err "ping $_host failed"
     fi
@@ -235,47 +281,19 @@ do_ping() {
 }
 
 # ---------------------------------------------------------------------------
-# Thermal Guard
+# Thermal Guard toggle (daemon holds the loop)
 # ---------------------------------------------------------------------------
-guard_running() {
-    [ -f "$LP_GUARD_PID" ] || return 1
-    _pid=$(cat "$LP_GUARD_PID" 2>/dev/null | tr -d '\r\n')
-    [ -n "$_pid" ] || return 1
-    kill -0 "$_pid" 2>/dev/null
-}
-
-start_guard() {
-    if command -v setsid >/dev/null 2>&1; then
-        setsid sh "$MODDIR/scripts/engine.sh" guard-loop >/dev/null 2>&1 < /dev/null &
-    else
-        sh "$MODDIR/scripts/engine.sh" guard-loop >/dev/null 2>&1 < /dev/null &
-    fi
-    return 0
-}
-
-stop_guard() {
-    if guard_running; then
-        kill "$(cat "$LP_GUARD_PID" 2>/dev/null | tr -d '\r\n')" 2>/dev/null
-    fi
-    rm -f "$LP_GUARD_PID" 2>/dev/null
-}
-
 do_guard() {
     _want="$1"
     LP_ACTION_TAG="guard:$_want"
     case "$_want" in
         on)
             lp_cfg_set thermal_guard 1
-            if guard_running; then
-                lp_info "Thermal Guard already running"
-            else
-                start_guard
-            fi
-            lp_ok "Thermal Guard enabled"
+            ensure_daemon
+            lp_ok "Thermal Guard enabled (warn $(lp_cfg_int guard_warn 42 30 48)C, restore $(lp_cfg_int guard_restore 44 35 52)C)"
             ;;
         off)
             lp_cfg_set thermal_guard 0
-            stop_guard
             lp_ok "Thermal Guard disabled"
             ;;
         *)
@@ -283,45 +301,6 @@ do_guard() {
             ;;
     esac
     lp_finish
-}
-
-do_guard_boot() {
-    if [ "$(lp_cfg_get thermal_guard)" = "1" ] && ! guard_running; then
-        start_guard
-    fi
-    exit 0
-}
-
-guard_loop() {
-    printf '%s\n' "$$" > "$LP_GUARD_PID"
-    _warned=0
-    while [ "$(lp_cfg_get thermal_guard)" = "1" ]; do
-        _t=$(lp_temp)
-        if [ -n "$_t" ] && [ "$_t" -ge 44 ] 2>/dev/null; then
-            lp_restore_all >/dev/null 2>&1
-            lp_cfg_set active_profile none
-            lp_cfg_set fixedperf false
-            lp_cfg_set thermal_guard 0
-            lp_event "Thermal Guard triggered at ${_t}C - tweaks restored"
-            lp_log "thermal_guard triggered temp=$_t restored"
-            cmd notification post -S bigtext -t 'LIGHT Pulse' light_pulse \
-                "Thermal Guard: ${_t}C detected. Tweaks were restored automatically." >/dev/null 2>&1
-            rm -f "$LP_GUARD_PID" 2>/dev/null
-            exit 0
-        elif [ -n "$_t" ] && [ "$_t" -ge 42 ] 2>/dev/null; then
-            if [ "$_warned" = "0" ]; then
-                lp_event "Thermal warning: battery at ${_t}C"
-                cmd notification post -S bigtext -t 'LIGHT Pulse' light_pulse \
-                    "Battery temperature is ${_t}C. Consider cooling down the device." >/dev/null 2>&1
-                _warned=1
-            fi
-        else
-            _warned=0
-        fi
-        sleep 15
-    done
-    rm -f "$LP_GUARD_PID" 2>/dev/null
-    exit 0
 }
 
 # ---------------------------------------------------------------------------
@@ -345,9 +324,23 @@ do_status() {
     [ -n "$_active" ] || _active=none
     _guard=false
     [ "$(lp_cfg_get thermal_guard)" = "1" ] && _guard=true
+    _auto=false
+    [ "$(lp_cfg_get auto_profile)" = "1" ] && _auto=true
+    _chg_guard=false
+    [ "$(lp_cfg_get charging_guard)" = "1" ] && _chg_guard=true
+    _chg=false
+    [ "$(lp_charging)" = "1" ] && _chg=true
+    _daemon=false
+    daemon_running && _daemon=true
+    _as=$(lp_cfg_get anim_scale)
+    case "$_as" in ''|*[!0-9.]*) _as=1.0 ;; esac
     _game=$(json_escape "$(lp_cfg_get game_package)")
-    printf '{"ok":true,"mode":"%s","uid":%s,"api":%s,"temp":%s,"level":%s,"ramFree":%s,"ramTotal":%s,"active":"%s","guard":%s,"game":"%s"}\n' \
-        "$_mode" "$_uid" "${_api:-0}" "${_temp:-0}" "${_level:-0}" "${_rf:-0}" "${_rt:-0}" "$_active" "$_guard" "$_game"
+    _auto_pkg=$(json_escape "$(lp_cfg_get auto_active_pkg)")
+    printf '{"ok":true,"mode":"%s","uid":%s,"api":%s,"temp":%s,"level":%s,"ramFree":%s,"ramTotal":%s,"active":"%s","guard":%s,"game":"%s","charging":%s,"auto":%s,"autoActive":"%s","autoPoll":%s,"animScale":%s,"guardWarn":%s,"guardRestore":%s,"chargingGuard":%s,"chargingWarn":%s,"daemon":%s}\n' \
+        "$_mode" "$_uid" "${_api:-0}" "${_temp:-0}" "${_level:-0}" "${_rf:-0}" "${_rt:-0}" "$_active" "$_guard" "$_game" \
+        "$_chg" "$_auto" "$_auto_pkg" "$(lp_cfg_int auto_poll 5 2 30)" "$_as" \
+        "$(lp_cfg_int guard_warn 42 30 55)" "$(lp_cfg_int guard_restore 44 30 55)" \
+        "$_chg_guard" "$(lp_cfg_int charging_warn 40 30 55)" "$_daemon"
 }
 
 do_toggles() {
@@ -359,7 +352,7 @@ do_toggles() {
     _dns_host=$(lp_get global private_dns_specifier)
 
     _anim_on=false
-    case "$_anim" in 0.5|0.5*) _anim_on=true ;; esac
+    case "$_anim" in ''|null|1|1.0|1.00) ;; *) _anim_on=true ;; esac
     _heads_on=false
     [ "$_heads" = "1" ] && _heads_on=true
     _dnd_on=false
@@ -384,20 +377,39 @@ do_toggles() {
 # Dispatch
 # ---------------------------------------------------------------------------
 case "$1" in
-    status)     do_status ;;
-    toggles)    do_toggles ;;
-    apply)      do_apply "$2" "$3" ;;
-    restore)    do_restore ;;
-    toggle)     do_toggle "$2" "$3" ;;
-    set-game)   do_set_game "$2" ;;
-    dns)        do_dns "$2" "$3" ;;
-    ping)       do_ping "$2" ;;
-    guard)      do_guard "$2" ;;
-    guard-loop) guard_loop ;;
-    guard-boot) do_guard_boot ;;
-    reapply)    do_reapply ;;
-    log)        tail -n 80 "$LP_ACTIVITY" 2>/dev/null ;;
-    events)     tail -n 30 "$LP_EVENTS" 2>/dev/null ;;
+    status)        do_status ;;
+    toggles)       do_toggles ;;
+    apply)         do_apply "$2" "$3" ;;
+    restore)       do_restore ;;
+    toggle)        do_toggle "$2" "$3" ;;
+    anim)          do_anim "$2" ;;
+    set-game)      do_set_game "$2" ;;
+    dns)           do_dns "$2" "$3" ;;
+    ping)          do_ping "$2" ;;
+    guard)         do_guard "$2" ;;
+    games)         do_games ;;
+    game-set)      do_game_set "$2" "$3" "$4" "$5" ;;
+    game-del)      do_game_del "$2" ;;
+    lists)         do_lists ;;
+    freeze-add)    do_freeze_add "$2" ;;
+    freeze-del)    do_freeze_del "$2" ;;
+    auto-add)      do_auto_add "$2" ;;
+    auto-del)      do_auto_del "$2" ;;
+    autocfg)       do_autocfg "$2" "$3" ;;
+    netlab)        do_netlab ;;
+    latency)       do_latency ;;
+    history)       do_history ;;
+    history-clear) do_history_clear ;;
+    guardcfg)      do_guardcfg "$2" "$3" ;;
+    chargecfg)     do_chargecfg "$2" "$3" ;;
+    export-preset) do_export ;;
+    import-preset) do_import "$2" ;;
+    daemon-boot)   do_daemon_boot ;;
+    daemon-loop|guard-loop) daemon_loop ;;
+    sample)        do_sample ;;
+    reapply)       do_reapply ;;
+    log)           tail -n 80 "$LP_ACTIVITY" 2>/dev/null ;;
+    events)        tail -n 40 "$LP_EVENTS" 2>/dev/null ;;
     *)
         printf '[ERR] unknown command: %s\n::result:fail\n' "$1"
         ;;

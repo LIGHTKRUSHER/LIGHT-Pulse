@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.0 - 2026-12-28
+
+- Added Auto Profile per-App: applies Gaming automatically when a watched app opens and restores the previous profile (none or Daily) when leaving; check interval adjustable with a slider (4-30s).
+- Added Game Library with per-game presets: performance/battery/standard mode, downscale slider 0.5-1.0 (off at the right end), optional 60Hz lock, and app icons when the WebUI bridge provides them.
+- Added Background Freezer: force-stops selected apps when Gaming starts to free RAM without root.
+- Added Latency Lab: multi-host ping (Cloudflare, Google, Quad9, AdGuard), history samples, fastest-route highlight, and recent-samples bars. Gaming profile now requests Wi-Fi low-latency and disables Wi-Fi scan throttling.
+- Added battery and thermal history chart (1-minute samples by the background daemon) plus Charging Guard with a temperature slider and notification.
+- Added Fine Tuning sliders: animation scale 0.25-1.0x, Thermal Guard warning 38-46C, auto-restore threshold 40-50C, charging warning temperature 36-48C, and Auto Profile poll interval.
+- Added Preset Export/Import as JSON (settings, Game Library, Auto list, Freezer list) with copy/download and validated import.
+- Combined background daemon handling Thermal Guard, Charging Guard, Auto Profile, and history sampling; lower idle battery cost when guards are off.
+- Refreshed WebUI with a dark neon purple and emerald theme, five tabs (Home, Gaming, Tweaks, Network, Info), app pickers, preset editor, chart, and real vector icons with no emoji.
+- Added official links (Telegram, MagiskModule, GitHub) to README, module.prop, installer output, and the Info tab; README and changelog remain English and privacy-safe.
+- Added home-screen shortcut button when the AxManager WebUI bridge exposes a shortcut API; otherwise the Info tab explains using the plugin card Action button.
+
 ## v1.0.0 - 2026-12-28
 
 - Initial release of LIGHT Pulse, a hybrid Root and Non-Root AxManager plugin.

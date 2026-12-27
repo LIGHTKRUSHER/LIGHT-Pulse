@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#070b12">
+<meta name="theme-color" content="#08060f">
 <title>LIGHT Pulse</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -37,6 +37,21 @@
   <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><line x1="4" y1="6" x2="20" y2="18"/><line x1="20" y1="6" x2="4" y2="18"/><polyline points="9 4 12 7 15 4"/><polyline points="9 20 12 17 15 20"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><polyline points="12 7 12 12 15 14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
 </svg>
 
 <div id="busyBar" class="busy-bar" aria-hidden="true"></div>
@@ -90,14 +105,12 @@
         </div>
       </div>
 
-      <h2 class="section-title" data-i18n="profiles">Profiles</h2>
-
-      <article id="cardGaming" class="card profile gaming">
+      <article class="card profile gaming" id="cardGaming">
         <div class="card-head">
           <span class="icon-wrap cyan"><svg class="ic"><use href="#i-game"></use></svg></span>
           <div class="card-head-text">
             <h3><span data-i18n="gaming">Gaming</span><span class="active-badge" data-i18n="activeBadge">ACTIVE</span></h3>
-            <p data-i18n="gamingDesc">Snappy animations, DND, performance mode, game downscale and kernel tuning (root bonus).</p>
+            <p data-i18n="gamingDesc">Snappy animations, DND, fixed performance mode, per-game preset, low-latency Wi-Fi and root kernel tuning.</p>
           </div>
         </div>
         <div class="game-pick">
@@ -114,7 +127,7 @@
         </button>
       </article>
 
-      <article id="cardDaily" class="card profile daily">
+      <article class="card profile daily" id="cardDaily">
         <div class="card-head">
           <span class="icon-wrap violet"><svg class="ic"><use href="#i-sun"></use></svg></span>
           <div class="card-head-text">
@@ -132,7 +145,7 @@
           <span class="icon-wrap amber"><svg class="ic"><use href="#i-thermo"></use></svg></span>
           <div class="card-head-text">
             <h3 data-i18n="thermalGuard">Thermal Guard</h3>
-            <p data-i18n="thermalDesc">Warns at 42°C and auto-restores every tweak when the battery reaches 44°C.</p>
+            <p id="guardDesc" data-i18n="thermalDesc">Warns at 42°C and auto-restores every tweak at 44°C.</p>
           </div>
         </div>
         <button class="switch" id="swGuard" role="switch" aria-checked="false" aria-label="Thermal Guard">
@@ -140,9 +153,103 @@
         </button>
       </article>
 
+      <article class="card chart-card">
+        <div class="card-head">
+          <span class="icon-wrap green"><svg class="ic"><use href="#i-chart"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="historyTitle">Battery &amp; thermal history</h3>
+            <p id="histMeta" data-i18n="historyDesc">Sampled once a minute while the daemon runs.</p>
+          </div>
+          <span id="chargeChip" class="chip hidden"><svg class="ic"><use href="#i-plug"></use></svg><span data-i18n="charging">Charging</span></span>
+        </div>
+        <div id="chartWrap" class="chart-wrap">
+          <svg id="histChart" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gradTemp" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="gradLvl" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10e6a0" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#10e6a0" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g class="grid">
+              <line x1="0" y1="24" x2="320" y2="24"/>
+              <line x1="0" y1="48" x2="320" y2="48"/>
+              <line x1="0" y1="72" x2="320" y2="72"/>
+            </g>
+            <polygon id="areaTemp" fill="url(#gradTemp)" points=""/>
+            <polygon id="areaLvl" fill="url(#gradLvl)" points=""/>
+            <polyline id="lineTemp" class="line-temp" points=""/>
+            <polyline id="lineLvl" class="line-lvl" points=""/>
+          </svg>
+          <div id="histEmpty" class="empty-state" data-i18n="noHistory">No samples yet. Keep the daemon running for a minute.</div>
+          <div class="chart-legend">
+            <span><i class="dot temp"></i><span data-i18n="tempShort">Temp</span> <b id="histTempNow">--</b></span>
+            <span><i class="dot lvl"></i><span data-i18n="levelShort">Battery</span> <b id="histLvlNow">--</b></span>
+          </div>
+        </div>
+      </article>
+
       <button class="btn ghost danger" id="btnRestore">
         <svg class="ic"><use href="#i-restore"></use></svg><span data-i18n="restore">Restore Defaults</span>
       </button>
+    </section>
+
+    <!-- GAMING -->
+    <section id="tab-gaming" class="tab">
+      <div class="tab-head">
+        <h2 class="section-title" data-i18n="gamingHub">Gaming Hub</h2>
+        <p class="section-sub" data-i18n="gamingHubDesc">Automation, per-game presets and background control.</p>
+      </div>
+
+      <article class="card row-card">
+        <div class="card-head">
+          <span class="icon-wrap cyan"><svg class="ic"><use href="#i-layers"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="autoProfile">Auto Profile per-App</h3>
+            <p data-i18n="autoProfileDesc">Applies Gaming when a watched app opens and restores your previous profile when you leave.</p>
+          </div>
+          <button class="switch" id="swAuto" role="switch" aria-checked="false" aria-label="Auto Profile">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <h4 class="sub-head"><span data-i18n="watchedApps">Watched apps</span><span id="autoCount" class="count-pill">0</span></h4>
+        <div id="autoList" class="app-list"></div>
+        <button class="btn ghost btn-small add-btn" id="btnAutoAdd">
+          <svg class="ic"><use href="#i-plus"></use></svg><span data-i18n="addApp">Add app</span>
+        </button>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="icon-wrap amber"><svg class="ic"><use href="#i-game"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="gameLibrary">Game Library</h3>
+            <p data-i18n="gameLibraryDesc">Per-game presets: mode, downscale ratio and optional 60Hz lock.</p>
+          </div>
+          <span id="libCount" class="count-pill">0</span>
+        </div>
+        <div id="libList" class="app-list"></div>
+        <button class="btn ghost btn-small add-btn" id="btnLibAdd">
+          <svg class="ic"><use href="#i-plus"></use></svg><span data-i18n="addGame">Add game</span>
+        </button>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="icon-wrap violet"><svg class="ic"><use href="#i-snow"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="freezer">Background Freezer</h3>
+            <p data-i18n="freezerDesc">Force-stops selected apps when Gaming starts to free RAM without root. Stopped apps simply relaunch when you open them.</p>
+          </div>
+        </div>
+        <div id="freezeList" class="app-list"></div>
+        <button class="btn ghost btn-small add-btn" id="btnFreezeAdd">
+          <svg class="ic"><use href="#i-plus"></use></svg><span data-i18n="addApp">Add app</span>
+        </button>
+      </article>
     </section>
 
     <!-- TWEAKS -->
@@ -152,6 +259,104 @@
         <p class="section-sub" data-i18n="quickDesc">Independent switches. Every change is recorded so Restore Defaults can undo it.</p>
       </div>
       <div id="toggleList" class="toggle-list"></div>
+
+      <div class="tab-head">
+        <h2 class="section-title" data-i18n="fineTuning">Fine Tuning</h2>
+        <p class="section-sub" data-i18n="fineTuningDesc">Drag the sliders to tune values precisely. Changes apply when you release.</p>
+      </div>
+
+      <article class="card slider-card">
+        <div class="slider-row">
+          <div class="slider-head">
+            <div class="slider-label">
+              <span class="icon-wrap amber small"><svg class="ic"><use href="#i-zap"></use></svg></span>
+              <div><h3 data-i18n="animScale">Animation scale</h3><p data-i18n="animScaleDesc">Window, transition and animator speed for Gaming and Daily.</p></div>
+            </div>
+            <span id="lblAnim" class="val-chip">0.50x</span>
+          </div>
+          <input id="rngAnim" class="range" type="range" min="0.25" max="1" step="0.05" value="0.5">
+          <div class="range-ends"><span>0.25x</span><span>0.5x</span><span>1.0x</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <div class="slider-label">
+              <span class="icon-wrap amber small"><svg class="ic"><use href="#i-thermo"></use></svg></span>
+              <div><h3 data-i18n="warnTemp">Thermal warning</h3><p data-i18n="warnTempDesc">Send a notification when the battery reaches this temperature.</p></div>
+            </div>
+            <span id="lblWarn" class="val-chip">42°C</span>
+          </div>
+          <input id="rngWarn" class="range" type="range" min="38" max="46" step="1" value="42">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <div class="slider-label">
+              <span class="icon-wrap cyan small"><svg class="ic"><use href="#i-shield"></use></svg></span>
+              <div><h3 data-i18n="restoreTemp">Auto-restore temperature</h3><p data-i18n="restoreTempDesc">Restore every tweak when the battery gets this hot.</p></div>
+            </div>
+            <span id="lblRestore" class="val-chip">44°C</span>
+          </div>
+          <input id="rngRestore" class="range" type="range" min="40" max="50" step="1" value="44">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row-card inner-row">
+          <div class="card-head">
+            <span class="icon-wrap green small"><svg class="ic"><use href="#i-plug"></use></svg></span>
+            <div class="card-head-text">
+              <h3 data-i18n="chargingGuard">Charging Guard</h3>
+              <p data-i18n="chargingGuardDesc">Notifies you when the battery gets too warm while charging.</p>
+            </div>
+            <button class="switch" id="swCharge" role="switch" aria-checked="false" aria-label="Charging Guard">
+              <span class="knob"></span>
+            </button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <div class="slider-label">
+              <div><h3 data-i18n="chargeTemp">Charging warning temperature</h3><p data-i18n="chargeTempDesc">Warn while plugged in above this temperature.</p></div>
+            </div>
+            <span id="lblChargeTemp" class="val-chip">40°C</span>
+          </div>
+          <input id="rngChargeTemp" class="range" type="range" min="36" max="48" step="1" value="40">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <div class="slider-label">
+              <span class="icon-wrap violet small"><svg class="ic"><use href="#i-clock"></use></svg></span>
+              <div><h3 data-i18n="autoPoll">Auto Profile check interval</h3><p data-i18n="autoPollDesc">How often the foreground app is checked while Auto Profile is on.</p></div>
+            </div>
+            <span id="lblPoll" class="val-chip">5s</span>
+          </div>
+          <input id="rngPoll" class="range" type="range" min="4" max="30" step="1" value="5">
+        </div>
+      </article>
+
+      <div class="tab-head">
+        <h2 class="section-title" data-i18n="presets">Presets</h2>
+        <p class="section-sub" data-i18n="presetsDesc">Export your settings, presets, auto list and freezer list as JSON, or import a backup.</p>
+      </div>
+      <article class="card">
+        <div class="btn-row">
+          <button class="btn ghost btn-small" id="btnExport">
+            <svg class="ic"><use href="#i-download"></use></svg><span data-i18n="exportPreset">Export JSON</span>
+          </button>
+          <button class="btn ghost btn-small" id="btnImport">
+            <svg class="ic"><use href="#i-upload"></use></svg><span data-i18n="importPreset">Import JSON</span>
+          </button>
+        </div>
+        <input id="presetFile" type="file" accept="application/json,.json" class="hidden">
+      </article>
     </section>
 
     <!-- NETWORK -->
@@ -177,6 +382,27 @@
           <span id="dnsCurrent" class="dns-current">--</span>
         </div>
       </div>
+
+      <div class="tab-head">
+        <h2 class="section-title" data-i18n="latencyLab">Latency Lab</h2>
+        <p class="section-sub" data-i18n="latencyDesc">Compare ping to popular DNS providers, keep a history and see the fastest route.</p>
+      </div>
+      <article class="card">
+        <button id="btnNetlab" class="btn primary violet">
+          <svg class="ic"><use href="#i-chart"></use></svg><span data-i18n="runLatency">Run latency test</span>
+        </button>
+        <div id="netlabList" class="latency-list"></div>
+        <div class="divider"></div>
+        <div class="card-head compact">
+          <span class="icon-wrap cyan small"><svg class="ic"><use href="#i-history"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="latencyHistory">Recent samples</h3>
+            <p id="latencyMeta" data-i18n="latencyHistoryDesc">Ping results from Smart DNS tests and Latency Lab.</p>
+          </div>
+        </div>
+        <div id="latencyBars" class="latency-bars"></div>
+        <p class="note" data-i18n="lowLatencyNote">The Gaming profile also requests Wi-Fi low-latency mode and disables Wi-Fi scan throttling when your ROM supports it.</p>
+      </article>
     </section>
 
     <!-- INFO -->
@@ -185,24 +411,55 @@
         <h2 class="section-title" data-i18n="info">Info</h2>
       </div>
       <div class="card info-card">
-        <div class="info-row"><span data-i18n="version">Version</span><strong>v1.0.0</strong></div>
+        <div class="info-row"><span data-i18n="version">Version</span><strong>v1.1.0</strong></div>
         <div class="info-row"><span data-i18n="author">Author</span><strong>LIGHT Krusher</strong></div>
         <div class="info-row"><span data-i18n="mode">Privilege mode</span><strong id="infoMode">--</strong></div>
         <div class="info-row"><span data-i18n="androidApi">Android API</span><strong id="infoApi">--</strong></div>
+        <div class="info-row"><span data-i18n="daemonStatus">Background daemon</span><strong id="infoDaemon">--</strong></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span class="icon-wrap cyan"><svg class="ic"><use href="#i-alert"></use></svg></span>
+          <span class="icon-wrap cyan"><svg class="ic"><use href="#i-send"></use></svg></span>
+          <div class="card-head-text">
+            <h3 data-i18n="officialLinks">Official links</h3>
+            <p data-i18n="officialLinksDesc">Community, updates and source code.</p>
+          </div>
+        </div>
+        <div class="link-list">
+          <a class="link-btn" href="https://t.me/lightkrushercommunity" target="_blank" rel="noopener">
+            <span class="icon-wrap cyan small"><svg class="ic"><use href="#i-send"></use></svg></span>
+            <span><strong data-i18n="linkTelegram">Telegram Community</strong><small>t.me/lightkrushercommunity</small></span>
+          </a>
+          <a class="link-btn" href="https://www.magiskmodule.com/author/lightkrusher" target="_blank" rel="noopener">
+            <span class="icon-wrap green small"><svg class="ic"><use href="#i-globe"></use></svg></span>
+            <span><strong>MagiskModule</strong><small>magiskmodule.com/author/lightkrusher</small></span>
+          </a>
+          <a class="link-btn" href="https://github.com/LIGHTKRUSHER" target="_blank" rel="noopener">
+            <span class="icon-wrap violet small"><svg class="ic"><use href="#i-code"></use></svg></span>
+            <span><strong>GitHub</strong><small>github.com/LIGHTKRUSHER</small></span>
+          </a>
+        </div>
+        <div class="divider"></div>
+        <button id="btnShortcut" class="btn ghost btn-small hidden">
+          <svg class="ic"><use href="#i-phone"></use></svg><span data-i18n="addShortcut">Add home screen shortcut</span>
+        </button>
+        <p id="shortcutHint" class="note hidden" data-i18n="shortcutUnavailable">This AxManager build has no shortcut API. Use the Action button on the LIGHT Pulse plugin card for quick apply.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="icon-wrap amber"><svg class="ic"><use href="#i-alert"></use></svg></span>
           <div class="card-head-text">
             <h3 data-i18n="limitations">Limitations</h3>
           </div>
         </div>
         <ul class="limits">
           <li data-i18n="lim1">Non-root mode (AxManager shell / Shizuku) cannot write kernel parameters such as TCP BBR, swappiness or vfs_cache_pressure. Those run only in root mode.</li>
-          <li data-i18n="lim2">Some OEM ROMs ignore or block specific settings, DND, fixed performance mode or cmd game commands. Skipped lines are reported honestly.</li>
-          <li data-i18n="lim3">AxManager service must be running for WebUI actions, boot scripts and Thermal Guard notifications. Battery optimisation may delay background checks.</li>
-          <li data-i18n="lim4">This plugin tunes system settings only. It cannot raise FPS above what the game and GPU allow, and it does not modify game files.</li>
+          <li data-i18n="lim2">Some OEM ROMs ignore or block specific settings, DND, fixed performance mode, Wi-Fi low-latency or cmd game commands. Skipped lines are reported honestly.</li>
+          <li data-i18n="lim3">AxManager service and the background daemon must be running for WebUI actions, Auto Profile, history sampling and guard notifications. Battery optimisation may delay background checks.</li>
+          <li data-i18n="lim4">Background Freezer force-stops selected apps; it cannot keep them frozen while Android decides to restart them, and they relaunch normally when opened.</li>
+          <li data-i18n="lim5">Auto Profile relies on foreground detection that differs between ROMs. Manual profile changes override it until you switch apps. The plugin never modifies game files or guarantees higher FPS.</li>
         </ul>
       </div>
 
@@ -217,7 +474,7 @@
           </button>
         </div>
         <pre id="logBox" class="log-box">--</pre>
-        <h4 class="sub-head" data-i18n="events">Thermal Guard events</h4>
+        <h4 class="sub-head" data-i18n="events">Guard &amp; auto events</h4>
         <pre id="eventsBox" class="log-box small">--</pre>
       </div>
     </section>
@@ -226,6 +483,9 @@
   <nav class="bottom-nav" role="tablist">
     <button class="nav-btn active" data-tab="home" role="tab">
       <svg class="ic"><use href="#i-home"></use></svg><span data-i18n="navHome">Home</span>
+    </button>
+    <button class="nav-btn" data-tab="gaming" role="tab">
+      <svg class="ic"><use href="#i-game"></use></svg><span data-i18n="navGaming">Gaming</span>
     </button>
     <button class="nav-btn" data-tab="tweaks" role="tab">
       <svg class="ic"><use href="#i-sliders"></use></svg><span data-i18n="navTweaks">Tweaks</span>
@@ -241,6 +501,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<!-- Output bottom sheet -->
 <div id="sheetBackdrop" class="sheet-backdrop hidden"></div>
 <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
   <div class="sheet-handle"></div>
@@ -254,8 +515,73 @@
     </button>
   </div>
   <pre id="sheetOut" class="sheet-out"></pre>
+  <div id="sheetActions" class="sheet-actions hidden">
+    <button id="sheetCopy" class="btn ghost btn-small"><svg class="ic"><use href="#i-copy"></use></svg><span data-i18n="copy">Copy</span></button>
+    <button id="sheetDownload" class="btn primary cyan btn-small"><svg class="ic"><use href="#i-download"></use></svg><span data-i18n="download">Download</span></button>
+  </div>
 </div>
 
+<!-- App picker overlay -->
+<div id="pickerBackdrop" class="overlay-backdrop hidden"></div>
+<div id="picker" class="overlay-card hidden" role="dialog" aria-modal="true">
+  <div class="sheet-head">
+    <h3 id="pickerTitle">Pick app</h3>
+    <button id="pickerClose" class="icon-btn" aria-label="Close"><svg class="ic"><use href="#i-x"></use></svg></button>
+  </div>
+  <div class="search-wrap">
+    <svg class="ic"><use href="#i-search"></use></svg>
+    <input id="pickerSearch" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search apps">
+  </div>
+  <div id="pickerList" class="picker-list"></div>
+</div>
+
+<!-- Game preset editor overlay -->
+<div id="editorBackdrop" class="overlay-backdrop hidden"></div>
+<div id="editor" class="overlay-card editor-card hidden" role="dialog" aria-modal="true">
+  <div class="sheet-head">
+    <div class="editor-head">
+      <span id="editorIcon" class="app-icon"></span>
+      <div><h3 id="editorTitle">Game preset</h3><p id="editorSub" class="note">pkg</p></div>
+    </div>
+    <button id="editorClose" class="icon-btn" aria-label="Close"><svg class="ic"><use href="#i-x"></use></svg></button>
+  </div>
+  <div class="editor-body">
+    <h4 class="sub-head" data-i18n="gameMode">Game mode</h4>
+    <div class="segmented" id="modeSeg">
+      <button type="button" data-mode="performance" data-i18n="modePerf">Performance</button>
+      <button type="button" data-mode="battery" data-i18n="modeBatt">Battery</button>
+      <button type="button" data-mode="standard" data-i18n="modeStd">Standard</button>
+    </div>
+    <div class="slider-row">
+      <div class="slider-head">
+        <div class="slider-label"><div><h3 data-i18n="downscale">Downscale ratio</h3><p data-i18n="downscaleDesc">Lower renders fewer pixels. Right end disables downscale.</p></div></div>
+        <span id="edScaleVal" class="val-chip">0.8x</span>
+      </div>
+      <input id="edScale" class="range" type="range" min="0.5" max="1" step="0.1" value="0.8">
+      <div class="range-ends"><span>0.5x</span><span>0.8x</span><span data-i18n="off">Off</span></div>
+    </div>
+    <div class="row-card inner-row">
+      <div class="card-head">
+        <span class="icon-wrap violet small"><svg class="ic"><use href="#i-phone"></use></svg></span>
+        <div class="card-head-text">
+          <h3 data-i18n="lock60Short">Lock 60Hz</h3>
+          <p data-i18n="lock60ShortDesc">Pin refresh rate to 60Hz while this game preset is active.</p>
+        </div>
+        <button class="switch" id="edLock" role="switch" aria-checked="false" aria-label="Lock 60Hz">
+          <span class="knob"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="editor-actions">
+    <button id="btnEditorDelete" class="btn ghost danger btn-small"><svg class="ic"><use href="#i-trash"></use></svg><span data-i18n="remove">Remove</span></button>
+    <button id="btnEditorSave" class="btn primary cyan"><svg class="ic"><use href="#i-check"></use></svg><span data-i18n="savePreset">Save preset</span></button>
+  </div>
+</div>
+
+<script src="i18n.js"></script>
+<script src="api.js"></script>
 <script src="app.js"></script>
+<script src="events.js"></script>
 </body>
 </html>
