@@ -101,7 +101,9 @@ if [ -n "$AXERONDIR" ] && [ -f "$AXERONDIR/light_pulse_state/daemon.pid" ]; then
     rm -f "$AXERONDIR/light_pulse_state/daemon.pid" 2>/dev/null
 fi
 
-ui_print "  LIGHT Pulse v1.1.0 installed. Open its WebUI to choose Gaming or Daily."
+LP_VER=$(sed -n 's/^version=//p' "$MODPATH/module.prop" 2>/dev/null | head -n 1 | tr -d '\r')
+[ -n "$LP_VER" ] || LP_VER="v1.1.3"
+ui_print "  LIGHT Pulse $LP_VER installed. Open its WebUI to choose Gaming or Daily."
 ui_print "  Telegram : https://t.me/lightkrushercommunity"
 ui_print "  Web      : https://www.magiskmodule.com/author/lightkrusher"
 ui_print "  GitHub   : https://github.com/LIGHTKRUSHER"

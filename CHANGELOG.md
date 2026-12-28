@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.3 - 2026-12-28
+
+- Fixed animation scale slider and animation toggles having no effect: all three Android animation scales were written to the `system` namespace instead of `global`. Profiles, toggles, slider values and restore now use `global` and are verified live.
+- Fixed stale version text in the WebUI Info tab and installer output: version is now read dynamically from `module.prop` and shown in the status payload, falling back to the release version.
+- Made latency tests more reliable: ICMP ping retries once, then falls back to a TCP/HTTPS connect probe when a carrier blocks ICMP, so "Test connection" and Latency Lab do not falsely fail.
+- Installer output now prints the installed plugin version from `module.prop`.
+
 ## v1.1.2 - 2026-12-28
 
 - Fixed engine command failures on AxManager: `ksu.moduleInfo()` returns `moduleDir` as an object (`{path:...}`) on AxManager, which broke the working directory and caused `can't cd to {path:...}` / `can't open 'scripts/engine.sh'`. The bridge now extracts and normalizes the path string before passing it as `cwd`.

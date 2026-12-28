@@ -115,6 +115,11 @@ lp_uid() { id -u 2>/dev/null; }
 lp_root() { [ "$(lp_uid)" = "0" ]; }
 lp_api() { getprop ro.build.version.sdk 2>/dev/null; }
 
+lp_version() {
+    _v=$(sed -n 's/^version=//p' "$LP_MODDIR/module.prop" 2>/dev/null | head -n 1 | tr -d '\r"\\')
+    printf '%s' "${_v:-unknown}"
+}
+
 lp_temp() {
     dumpsys battery 2>/dev/null | awk -F': ' '/ temperature:/{gsub(/ /, "", $2); print int($2 / 10); exit}'
 }
@@ -150,9 +155,9 @@ lp_foreground_pkg() {
     printf '%s' "$_p"
 }
 
-# Average ping in ms (empty when unreachable)
-lp_ping_avg() {
-    ping -c 2 -W 2 "$1" 2>/dev/null | awk '
+# Parse ping output into average ms (empty when no reply)
+lp_ping_parse() {
+    awk '
         /min\/avg\/max/ {
             for (i = 1; i <= NF; i++) {
                 if ($i ~ /^[0-9.]+\/[0-9.]+\/[0-9.]+/) {
@@ -162,6 +167,55 @@ lp_ping_avg() {
         }
         /time=/ && !found { sub(/^.*time=/, ""); sub(/ .*$/, ""); printf "%.1f", $0; exit }
     '
+}
+
+# TCP/HTTPS connect fallback in ms (for networks that block ICMP)
+lp_tcp_ms() { # host [port]
+    _thost="$1"
+    _tport="${2:-443}"
+    _curl=$(command -v curl 2>/dev/null)
+    [ -n "$_curl" ] || { [ -x /system/bin/curl ] && _curl=/system/bin/curl; }
+    if [ -n "$_curl" ]; then
+        _ct=$("$_curl" -sk -o /dev/null --connect-timeout 2 --max-time 3 -w '%{time_connect}' "https://$_thost:$_tport" 2>/dev/null | tr -d '\r\n')
+        case "$_ct" in
+            ''|*.*.*|*[!0-9.]*) ;;
+            *)
+                _ms=$(awk -v t="$_ct" 'BEGIN { if (t + 0 > 0 && t + 0 < 10) printf "%.1f", t * 1000 }')
+                if [ -n "$_ms" ]; then printf '%s' "$_ms"; return 0; fi
+                ;;
+        esac
+    fi
+    _nc=$(command -v nc 2>/dev/null)
+    [ -n "$_nc" ] || { [ -x /system/bin/nc ] && _nc=/system/bin/nc; }
+    if [ -n "$_nc" ]; then
+        _t1=$(date +%s%N 2>/dev/null | tr -d '\r\n')
+        case "$_t1" in ''|*[!0-9]*) return 1 ;; esac
+        if "$_nc" -w 2 "$_thost" "$_tport" </dev/null >/dev/null 2>&1; then
+            _t2=$(date +%s%N 2>/dev/null | tr -d '\r\n')
+            case "$_t2" in ''|*[!0-9]*) return 1 ;; esac
+            _ms=$(( (_t2 - _t1) / 1000000 ))
+            [ "$_ms" -lt 1 ] && _ms=1
+            printf '%s.0' "$_ms"
+            return 0
+        fi
+    fi
+    return 1
+}
+
+# Latency in ms: ICMP ping first, retry once, then TCP/HTTPS fallback
+lp_ping_avg() {
+    _host="$1"
+    _ping=$(command -v ping 2>/dev/null)
+    [ -n "$_ping" ] || { [ -x /system/bin/ping ] && _ping=/system/bin/ping; }
+    if [ -n "$_ping" ]; then
+        _ms=$("$_ping" -c 2 -W 2 "$_host" 2>/dev/null | lp_ping_parse)
+        [ -n "$_ms" ] || _ms=$("$_ping" -c 1 -W 3 "$_host" 2>/dev/null | lp_ping_parse)
+        if [ -n "$_ms" ]; then
+            printf '%s' "$_ms"
+            return 0
+        fi
+    fi
+    lp_tcp_ms "$_host" 443
 }
 
 lp_history_sample() {

@@ -22,9 +22,9 @@ apply_gaming() {
     lp_info "Applying Gaming profile"
     _as=$(lp_cfg_get anim_scale)
     case "$_as" in ''|*[!0-9.]*) _as=0.5 ;; esac
-    lp_set system window_animation_scale "$_as"
-    lp_set system transition_animation_scale "$_as"
-    lp_set system animator_duration_scale "$_as"
+    lp_set global window_animation_scale "$_as"
+    lp_set global transition_animation_scale "$_as"
+    lp_set global animator_duration_scale "$_as"
     lp_set global heads_up_notifications_enabled 0
     lp_set global low_power 0
     lp_fixed_perf true
@@ -64,9 +64,9 @@ apply_daily() {
     lp_info "Applying Daily profile"
     _as=$(lp_cfg_get anim_scale)
     case "$_as" in ''|*[!0-9.]*) _as=0.5 ;; esac
-    lp_set system window_animation_scale "$_as"
-    lp_set system transition_animation_scale "$_as"
-    lp_set system animator_duration_scale "$_as"
+    lp_set global window_animation_scale "$_as"
+    lp_set global transition_animation_scale "$_as"
+    lp_set global animator_duration_scale "$_as"
     lp_set global heads_up_notifications_enabled 1
     lp_set global low_power 1
     lp_fixed_perf false
@@ -138,9 +138,9 @@ do_toggle() {
         anim)
             _v=1.0
             [ "$_state" = "on" ] && _v=0.5
-            lp_set system window_animation_scale "$_v"
-            lp_set system transition_animation_scale "$_v"
-            lp_set system animator_duration_scale "$_v"
+            lp_set global window_animation_scale "$_v"
+            lp_set global transition_animation_scale "$_v"
+            lp_set global animator_duration_scale "$_v"
             lp_cfg_set anim_scale "$_v"
             ;;
         headsup)
@@ -188,9 +188,9 @@ do_anim() {
     }
     _v=$(printf '%s' "$_v" | sed 's/0$//')
     [ "$_v" = "1." ] && _v="1.0"
-    lp_set system window_animation_scale "$_v"
-    lp_set system transition_animation_scale "$_v"
-    lp_set system animator_duration_scale "$_v"
+    lp_set global window_animation_scale "$_v"
+    lp_set global transition_animation_scale "$_v"
+    lp_set global animator_duration_scale "$_v"
     lp_cfg_set anim_scale "$_v"
     lp_log "anim_scale=$_v"
     lp_finish
@@ -315,6 +315,7 @@ do_status() {
     [ -n "$_uid" ] || _uid=2000
     _mode=shell
     [ "$_uid" = "0" ] && _mode=root
+    _ver=$(json_escape "$(lp_version)")
     _api=$(lp_api)
     _temp=$(lp_temp)
     _level=$(lp_level)
@@ -332,19 +333,20 @@ do_status() {
     [ "$(lp_charging)" = "1" ] && _chg=true
     _daemon=false
     daemon_running && _daemon=true
-    _as=$(lp_cfg_get anim_scale)
-    case "$_as" in ''|*[!0-9.]*) _as=1.0 ;; esac
+    _as=$(lp_get global animator_duration_scale)
+    case "$_as" in ''|null|*[!0-9.]*) _as=$(lp_cfg_get anim_scale) ;; esac
+    case "$_as" in ''|null|*[!0-9.]*) _as=1.0 ;; esac
     _game=$(json_escape "$(lp_cfg_get game_package)")
     _auto_pkg=$(json_escape "$(lp_cfg_get auto_active_pkg)")
-    printf '{"ok":true,"mode":"%s","uid":%s,"api":%s,"temp":%s,"level":%s,"ramFree":%s,"ramTotal":%s,"active":"%s","guard":%s,"game":"%s","charging":%s,"auto":%s,"autoActive":"%s","autoPoll":%s,"animScale":%s,"guardWarn":%s,"guardRestore":%s,"chargingGuard":%s,"chargingWarn":%s,"daemon":%s}\n' \
-        "$_mode" "$_uid" "${_api:-0}" "${_temp:-0}" "${_level:-0}" "${_rf:-0}" "${_rt:-0}" "$_active" "$_guard" "$_game" \
+    printf '{"ok":true,"mode":"%s","version":"%s","uid":%s,"api":%s,"temp":%s,"level":%s,"ramFree":%s,"ramTotal":%s,"active":"%s","guard":%s,"game":"%s","charging":%s,"auto":%s,"autoActive":"%s","autoPoll":%s,"animScale":%s,"guardWarn":%s,"guardRestore":%s,"chargingGuard":%s,"chargingWarn":%s,"daemon":%s}\n' \
+        "$_mode" "$_ver" "$_uid" "${_api:-0}" "${_temp:-0}" "${_level:-0}" "${_rf:-0}" "${_rt:-0}" "$_active" "$_guard" "$_game" \
         "$_chg" "$_auto" "$_auto_pkg" "$(lp_cfg_int auto_poll 5 2 30)" "$_as" \
         "$(lp_cfg_int guard_warn 42 30 55)" "$(lp_cfg_int guard_restore 44 30 55)" \
         "$_chg_guard" "$(lp_cfg_int charging_warn 40 30 55)" "$_daemon"
 }
 
 do_toggles() {
-    _anim=$(lp_get system animator_duration_scale)
+    _anim=$(lp_get global animator_duration_scale)
     _heads=$(lp_get global heads_up_notifications_enabled)
     _zen=$(lp_get global zen_mode)
     _low=$(lp_get global low_power)

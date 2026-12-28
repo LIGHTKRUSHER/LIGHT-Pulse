@@ -123,6 +123,7 @@
     setSwitch($('#swAuto'), !!s.auto);
     setSwitch($('#swCharge'), !!s.chargingGuard);
     $('#guardDesc').textContent = t('thermalFmt').replace('{w}', s.guardWarn).replace('{r}', s.guardRestore);
+    if (s.version && $('#infoVersion')) $('#infoVersion').textContent = s.version;
     $('#infoMode').textContent = isRoot ? 'Root' : 'Shell (AxManager / Shizuku)';
     $('#infoApi').textContent = s.api ? String(s.api) : '--';
     $('#infoDaemon').textContent = s.daemon ? t('daemonOn') : t('daemonOff');
